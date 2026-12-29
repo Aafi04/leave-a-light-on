@@ -1,0 +1,19 @@
+# Keys and personal data never leave the computers they belong to
+.env
+.env.*
+*.pem
+*.key
+private/
+PLAN.md
+
+# What the agent and the street write while they run
+home/*.json
+street/*.json
+*.json.new
+
+node_modules/
+*.log
+.DS_Store
+Thumbs.db
+.claude/
+/video/
