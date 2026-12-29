@@ -18,8 +18,8 @@ let home = { seen: 0, away: 0, asking: false, looks: 0, day: '' }; try { home = 
 const saveHome = () => write(HOMEFILE, home);
 const isOwner = who => !!OWNER && createHash('sha256').update(who).digest('hex') === OWNER;
 // Only something ordinary counts as being fine. Once a question is waiting, because they went quiet or said something that didn't sound okay, only its buttons answer it.
-const waiting = () => home.asking || home.low > home.seen, sign = () => waiting() ? stirred() : seenNow(), stirred = low => { home.opened = Date.now(); if (low) home.low = home.opened; saveHome(); };
-const seenNow = () => { home.seen = Date.now(); home.away = 0; home.asking = false; saveHome(); };
+const waiting = () => home.asking || home.low > home.seen, sign = () => waiting() ? stirred() : seenNow(), stirred = low => { home.opened = Date.now(); if (low) home.low = Math.max(home.opened, (home.seen || 0) + 1); saveHome(); };   // danger wins a tie
+const seenNow = () => { home.seen = Math.max(Date.now(), home.low || 0); home.away = 0; home.asking = false; saveHome(); };
 const dayNow = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), midnight = () => Date.parse(dayNow() + 'T00:00+05:30') + 864e5;
 // The last two days, for the replay: when, which flat, which shadow. Never who. For flat 8 also what kind of thing its agent went by.
 const WHY = new Set(['calendar', 'special', 'habit']), PLANS = new Set(['normal', 'late night', 'busy', 'celebration', 'day off']); let looked = 0, warmed = 0;
