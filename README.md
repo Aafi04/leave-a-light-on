@@ -24,7 +24,7 @@ It wakes up every ten minutes on its own small computer, whether or not anyone i
 - **Asks, then tells.** It asks if I'm okay. After an hour without an answer it writes to my friend. When I turn up, it writes once more to say I'm fine.
 - **Knows "I'm not okay" isn't okay.** On an ordinary day, an ordinary line, answering or putting away a knock, or pressing "I'm okay" or "I'm away today" counts as hearing from me. A calendar entry that lights my window doesn't. A line that sounds bad, or that the building can't make sense of, doesn't either: the page asks if I'm okay. Once it has asked because I went quiet or said something that didn't sound okay, only those two buttons answer it.
 - **Says so when it can't see.** If the page is down for an hour, it warns me. If that's why it can't ask me or hear my answer, it tells my friend exactly that.
-- **Keeps a diary.** Tap flat 8 to read what it did and why. If I go quiet, strangers don't see that part until I'm back. You can also see how it handled four made-up silences, in Claude's own words, and six made-up calendar entries.
+- **Keeps a diary.** Tap flat 8 to read what it did and why. If I go quiet, strangers don't see that part until I'm back. Under **How the agent works** you can also see how it handled four made-up silences, in Claude's own words, and six made-up calendar entries.
 
 ## What you can do
 
@@ -118,7 +118,7 @@ I made this on my own in the last week of December. I chose the idea, set the ru
 - **Six simulated neighbours, always labelled.** I had nobody to move in with me, so I filled six flats with made-up people. They are blue, and the page says so.
 - **It has to cost nothing.** That is why visitors share one guest flat that forgets, instead of each getting their own.
 - **It should understand how I really talk.** I typed "khaana bna rha hu" and my shadow cooked. I said "mai padhne ja rha hu" and it picked up a book.
-- **Less is better.** I dropped a food delivery tracker, which was too much for this. I also sent several early shadows back because their hands looked wrong.
+- **Less is better.** I dropped a food delivery tracker, which was too much for this. I also sent several early shadows back because their hands looked wrong, and cut the card behind each window when it had become too much to read.
 - **The letters come to me first.** I had the three main ones sent to my own inbox, and for now nobody else gets any.
 
 **What I'd do next:** give everyone their own private flat, and let a building be open only to people who know each other.
