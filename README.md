@@ -12,7 +12,7 @@ A small snowy apartment building where every lit window is somebody's day, shown
 
 Built for [Fly.io's Hack-mas](https://fly.io/hackmas/) in the last week of December 2026. It runs on three [Sprites](https://sprites.dev).
 
-**Short on time?** Open the page and press **See what happens when someone goes quiet**. It takes about half a minute, and you play the friend. Then tap flat 8 to see what the real agent did today.
+**Short on time?** Open the page and press **See what happens when someone goes quiet**. It takes about half a minute, and you play the friend. Then tap flat 8 to see what the real agent did today. A four-step tour starts by itself on your first visit, and **Quick tour** plays it again.
 
 ## What the agent does
 

@@ -46,11 +46,11 @@ async function film(name, folder) {
     // The page draws at up to twice the screen's sharpness. For close shots, let it draw at three times.
     await c.cdp('Fetch.enable', { patterns: [{ urlPattern: '*building.js*', requestStage: 'Response' }] });
     c.on['Fetch.requestPaused'] = async e => { const r = await c.cdp('Fetch.getResponseBody', { requestId: e.requestId }), src = Buffer.from(r.body, r.base64Encoded ? 'base64' : 'utf8').toString().replace('Math.min(devicePixelRatio || 1, 2)', SHARP).replace('% 3 === 0', '% 1 === 0'); await c.cdp('Fetch.fulfillRequest', { requestId: e.requestId, responseCode: 200, responseHeaders: [{ name: 'content-type', value: 'text/javascript; charset=utf-8' }], body: Buffer.from(src).toString('base64') }); };
-    await c.cdp('Page.addScriptToEvaluateOnNewDocument', { source: CLOCK(!s.real) });
+    await c.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage['light.tour'] = '1'; } catch { /* no page yet */ }" + CLOCK(!s.real) });
     await c.cdp('Page.navigate', { url: s.real ? REAL : COPY });
     for (let i = 0; i < 60; i++) { await wait(100); await c.js(`window.__tick && __tick(33)`); }
     // Our own words go over the picture instead of the page's small ones; the notes that aren't part of the story are left out
-    await c.js(`{ const e = document.createElement('style'); e.textContent = '#tale,#tag,header,.skip{opacity:0!important}*{caret-color:transparent!important}'; document.head.append(e); }`);
+    await c.js(`{ const e = document.createElement('style'); e.textContent = '#tale,#tag,#guide,header,.skip{opacity:0!important}*{caret-color:transparent!important}'; document.head.append(e); }`);
     await c.js(`__tick(20000)`); for (let i = 0; i < 40; i++) await c.js(`__tick(33)`);
     const star = await c.js(win(s.star ?? 4)), keys = s.look(star), run = async what => { if (typeof what === 'number') { for (let left = what; left > 0; left -= 50) { await c.js(`__tick(${Math.min(50, left)})`); } } else { await c.js(what + ';0'); await wait(60); } };
     for (const b of s.before || []) await run(b);

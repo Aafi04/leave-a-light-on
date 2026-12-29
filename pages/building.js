@@ -126,7 +126,7 @@
     for (const f of flakes) { const y = (f.y + t * 26 * f.z) % (H + 10) - 5, x = (f.x + Math.sin(t * 0.5 * f.z + f.p) * 16 + W) % W; c.globalAlpha = 0.3 + f.z * 0.45; c.beginPath(); c.arc(x, y, f.z * 1.7, 0, 7); c.fill(); }
     c.globalAlpha = 1;
     if (story) { sign(story.sign || 'Asha', STAR, false, story.sign ? '#fff0c4' : '#92b6cc', '#2b1706', Math.max(13, w * 0.15)); if (story.letter) envelope((performance.now() - story.letter) / 1200); }
-    else if (!replay) { if (tag.hidden && home !== mine && !(you && performance.now() - movedAt < 7000)) sign(`Flat ${home + 1}: AI agent`, home, false, '#f7bd62e6'); if (you && performance.now() - movedAt < 7000) sign('This is you', mine, false); }
+    else if (!replay && !Tour.on) { if (tag.hidden && home !== mine && !(you && performance.now() - movedAt < 7000)) sign(`Flat ${home + 1}: AI agent`, home, false, '#f7bd62e6'); if (you && performance.now() - movedAt < 7000) sign('This is you', mine, false); }
     if (dlg.open && shown !== null) { const f = trying ? { kind: 'real', doing: trying } : flat(shown); if (f.kind !== 'empty') Shadows.drawWindow(big, trying ? sceneOf(trying) : sceneIn(shown, f), t + shown * 3.3, looks(f)); }
     if (!calm) requestAnimationFrame(frame);
   }
@@ -334,9 +334,23 @@
   // The first thing to understand: one of these windows is real, and an agent runs it. Said once, then it gets out of the way.
   const tag = document.querySelector('#tag'); let pointed = false;
   function pointAt() {
-    if (pointed || owner || dlg.open || story || replay) return; pointed = true; if (W < 360 && H < 520) return;   // no room for it
+    if (pointed || owner || newcomer || Tour.on || dlg.open || story || replay) return; pointed = true; if (W < 360 && H < 520) return;   // no room for it
     placeTag(); tag.hidden = false; tag.onclick = () => { hits.children[home].focus({ preventScroll: true }); open(home); }; setTimeout(() => { if (document.activeElement !== tag) tag.hidden = true; }, 16000);
   }
+  // The tour starts by itself only the very first time somebody opens the page. The button plays it again.
+  const guide = document.querySelector('#guide'), TOURED = 'light.tour'; let newcomer = true; try { newcomer = !localStorage[TOURED]; } catch { /* private browsing */ }
+  const around = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
+  function tour() {
+    if (story || replay || dlg.open || Tour.on) return; tag.hidden = true;
+    Tour.start([
+      { at: () => [geo.x0, geo.y0 - geo.w * 0.6, geo.bw, geo.ground - geo.y0 + geo.w * 0.6], title: "Every lit window is somebody's day", text: 'Gold windows are real people. Blue ones are simulated neighbours.', sides: ['left', 'below', 'above'], block: true },
+      { at: () => [...geo.at(home), geo.w, geo.h], title: owner ? 'This one is yours' : tape ? 'This one belongs to a real person' : 'A real person lives here', text: () => `An AI agent reads ${owner ? 'your' : 'their'} calendar and moves ${owner ? 'your' : 'their'} shadow.${flat(home).doing === 'candle' ? ' Nothing to go by right now, so it left a candle.' : ''} You can tap any window to look in.`, sides: ['left', 'below', 'above'], then: go => dlg.addEventListener('close', go, { once: true }) },
+      { at: () => around('#what'), title: 'And if they go quiet?', text: "The agent asks if they're okay. If nobody answers, it writes to a friend. Press this to watch it happen.", sides: ['below', 'left'] },
+      { at: () => around('.row'), title: 'Your turn', text: "Type what you're doing and a window lights up. Others see your shadow, never your words.", sides: ['above'] },
+    ], finished => { newcomer = false; try { localStorage[TOURED] = '1'; } catch { /* private browsing */ } if (finished) line.focus({ preventScroll: true }); else if (finished === false) pointAt(); });
+  }
+  guide.onclick = tour;
+  const welcome = () => setTimeout(() => { if (!newcomer) return; if (owner || line.value || document.activeElement === line || !help.hidden) { newcomer = false; pointAt(); } else if (!document.hidden) tour(); }, 600);
   function placeTag() {
     const [x, y] = geo.at(home), wide = Math.min(250, W - 24), left = Math.max(12, Math.min(W - wide - 12, x + geo.w / 2 - wide / 2));
     tag.style.cssText = `left:${left}px;top:${y + geo.h + geo.w * 0.12}px;width:${wide}px;--at:${x + geo.w / 2 - left}px`;
@@ -362,9 +376,9 @@
       const stop = setTimeout(() => rec && rec.stop(), 8000); rec.start(); mic.textContent = 'Done'; mic.setAttribute('aria-pressed', 'true'); say('Say what you\'re doing.');
     } catch { rec = null; say('The microphone is off for this page. You can type instead.'); }
   };
-  look(true); setInterval(() => { if (!document.hidden) look(); }, 60000);
+  look(true).then(welcome); setInterval(() => { if (!document.hidden) look(); }, 60000);
   setInterval(() => { if (!document.hidden && online && expecting > Date.now()) door().catch(() => {}); }, 15000);   // look more often just after knocking
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) look(true); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) look(true).then(() => { if (newcomer && !Tour.on) welcome(); }); });
   addEventListener('resize', () => { layout(); if (home >= 0) placeTag(); if (calm) frame(0); });
   layout(); requestAnimationFrame(frame);
 })();
