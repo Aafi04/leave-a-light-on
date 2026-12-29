@@ -102,6 +102,26 @@ The last look was tested the same way, on ten made-up silences, twice each: 20 o
 
 It still gets things wrong sometimes. If your shadow looks odd, say it another way.
 
+## How I made it
+
+I made this on my own in the last week of December. I chose the idea, set the rules, made the calls below, and I live in flat 8. [Claude Code](https://claude.com/claude-code) wrote the code with me directing it.
+
+**The three ideas that hold it together**
+
+- **Quiet is the hard part.** Moving a shadow is easy. Knowing when silence is worrying is not: three quiet hours mean nothing after a late party, and something on an empty day. A fixed timer would get that wrong, so Claude decides how long to wait. It can only choose between one and eight hours, because no AI should be able to switch the worrying off.
+- **An agent that knows my life should be able to say very little.** To be useful it has to read my calendar. So it has a computer to itself, and all it can tell the building is a few words from fixed lists. Even if a calendar entry fools it, it can't repeat what it read there.
+- **When it isn't sure, it says so.** A line it doesn't understand closes the curtains. An empty calendar leaves a candle. If the page is down, the letter says exactly that, instead of raising a false alarm.
+
+**Calls I made along the way**
+
+- **Six simulated neighbours, always labelled.** I had nobody to move in with me, so I filled six flats with made-up people. They are blue, and the page says so.
+- **It has to cost nothing.** That is why visitors share one guest flat that forgets, instead of each getting their own.
+- **It should understand how I really talk.** I typed "khaana bna rha hu" and my shadow cooked. I said "mai padhne ja rha hu" and it picked up a book.
+- **Less is better.** I dropped a food delivery tracker, which was too much for this. I also sent several early shadows back because their hands looked wrong.
+- **The letters come to me first.** I had the three main ones sent to my own inbox, and for now nobody else gets any.
+
+**What I'd do next:** give everyone their own private flat, and let a building be open only to people who know each other.
+
 ## Run your own
 
 You need a Fly.io account with Sprites, a Claude login, and keys for Pinecone and Deepgram added as connectors. AgentMail and a calendar are optional.
@@ -133,7 +153,3 @@ While `send` is false, letters are written to a file and go nowhere. Before you 
 | `docs/` | A backup of the page with one recorded day, for when the live building is closed |
 
 Tests that need nothing installed but Node, run from the project folder: `node home/late.test.js`, then `last.js`, `down.js`, `street.js`, `story.js` and `care.js` in `tools/test/`.
-
-## Made with
-
-[Claude Code](https://claude.com/claude-code) wrote the code and ran most of the tests. I chose the idea and made the final decisions.
