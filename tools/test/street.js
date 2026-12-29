@@ -1,13 +1,14 @@
 // Checks the street server on this computer: knocks, waves, the owner, the limits. Run from the project folder: node tools/test/street.js
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),{createHash}=require('crypto');
 const d=fs.mkdtempSync(path.join(os.tmpdir(),'k')),h=s=>createHash('sha256').update(s).digest('hex'),A='a'.repeat(32),B='b'.repeat(32),C='c'.repeat(32),O='o'.repeat(32),X='x'.repeat(32),now=Date.now();
-fs.writeFileSync(d+'/w.json',JSON.stringify({2:{key:h(A).slice(0,16),doing:'tea',at:now},8:{key:h(B).slice(0,16),doing:'read',at:now},7:{key:'home',doing:'party',at:now}}));
+fs.writeFileSync(d+'/w.json',JSON.stringify({2:{key:h(A).slice(0,16),doing:'tea',at:now},8:{key:h(B).slice(0,16),doing:'read',at:now},7:{key:'home',doing:'party',at:now}}));const H=36e5;fs.writeFileSync(d+'/d.json',JSON.stringify([[now-40*H,7,'sleep'],[now-30*H,7,'tea'],[now-20*H,7,'laptop'],[now,2,'tea'],[now,8,'read'],[now,7,'party']]));
 // A pretend guest flat: "help" means somebody may be in danger
 const http=require('http');let asleep=2;http.createServer((q,r)=>{let b='';q.on('data',x=>b+=x).on('end',()=>{if(b.includes('waking')&&asleep-->0){r.writeHead(502);return r.end('{"error":"bridge stream limit exceeded"}')}r.end(JSON.stringify(b.includes('danger')?{shadow:'closed',help:true}:{shadow:b.includes('feeling low')?'sad':b.includes('hmpf')?'closed':'tea'}))})}).listen(8193,'127.0.0.1').unref();
-const p=spawn('node',['street/server.js'],{env:{...process.env,PORT:8191,DOOR:8192,STATE:d+'/w.json',HOME_STATE:d+'/h.json',KNOCKS:d+'/k.json',DAY:d+'/d.json',OWNER:h(O),DOOR_KEY:'second-lock',GUEST_URL:'http://127.0.0.1:8193'},stdio:'inherit'});
+const p=spawn('node',['street/server.js'],{env:{...process.env,PAGES:'pages',PORT:8191,DOOR:8192,STATE:d+'/w.json',HOME_STATE:d+'/h.json',KNOCKS:d+'/k.json',DAY:d+'/d.json',OWNER:h(O),DOOR_KEY:'second-lock',GUEST_URL:'http://127.0.0.1:8193'},stdio:'inherit'});
 const U='http://127.0.0.1:8191/api/',k=(w,b,ip='1')=>fetch(U+'knock',{method:'POST',headers:{'x-window':w,'fly-client-ip':ip},body:typeof b==='string'?b:JSON.stringify(b)}).then(async r=>[r.status,await r.json()]),g=w=>fetch(U+'knocks',{headers:{'x-window':w}}).then(r=>r.json()).then(j=>j.knocks);
 let ok=0,n=0;const t=(name,v)=>{n++;v?ok++:console.log('BAD',name)};
 setTimeout(async()=>{try{
+ {const r=await fetch('http://127.0.0.1:8191/card.jpg');t('the link picture',r.headers.get('content-type')==='image/jpeg'&&(await r.arrayBuffer()).byteLength<3e5);}
  t('A knocks B',(await k(A,{flat:8}))[0]===200);t('again',(await k(A,{flat:8}))[1].again);
  t('C cannot see',(await g(C)).length===0);let b=await g(B);t('B sees from flat 3',b.length===1&&b[0].flat===2&&!b[0].from);t('kept until answered',(await g(B)).length===1);
  t('C cannot answer',(await k(C,{back:b[0].id}))[0]===404);t('B waves',(await k(B,{back:b[0].id}))[0]===200);t('only once',(await k(B,{back:b[0].id}))[0]===404);
@@ -35,6 +36,7 @@ setTimeout(async()=>{try{
  t('danger does not',''+await say('danger')==='false,'&&(await me()).low===true);await me('/okay','POST');await me('/low','POST');t('nor danger the page saw itself',(await me()).low===true);await me('/okay','POST');
  await door({asking:true});t('asked: a line is no answer',''+await say('tea')==='false,still'&&(await me()).asking===true);await k('n'.repeat(32),{flat:7},'41');const kn=(await g(O))[0];await k(O,{back:kn.id},'42');t('asked: nor is a wave',(await me()).asking===true);
  t('strangers cannot answer',(await fetch(U+'home/okay',{method:'POST',headers:{'x-window':C}})).status===404&&(await me()).asking===true);await me('/okay','POST');t('asked: the button is',(await me()).asking===false);}
+ {const e=(await (await fetch(U+'day')).json()).events.filter(e=>e[1]===7).map(e=>e[2]);t('nothing older than a day, but what was on when it began',e.join().startsWith('tea,laptop,party'));}
  // Tricks that once worked, or nearly
  for(const flat of [{toString:1},{},[],[8],'8',null,1e9,-1,1.5])t('odd flat '+JSON.stringify(flat),(await k(A,{flat},'60'))[0]===404);t('odd answers',(await k(A,{back:{toString:1}},'60'))[0]===404&&(await k(A,[],'60'))[0]===404);t('still up after that',await raw('/api/building')===200);
  {for(let i=0;i<6;i++)await k('knocker'+i+'x'.repeat(20),{flat:7},'61');t('one address cannot fill the owner\'s door',(await g(O)).length<=3);}

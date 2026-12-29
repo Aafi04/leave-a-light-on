@@ -4,7 +4,7 @@ const EX = new Set(['sleep', 'tea', 'cook', 'eat', 'laptop', 'read', 'call', 'sc
 const GUEST = process.env.GUEST_URL || 'http://mind--flat-guest.sprite.internal', EMPTY = process.env.GUEST_EMPTY || '';
 const PAGES = process.env.PAGES ? path.resolve(process.env.PAGES) : path.resolve(__dirname, 'pages'), FILE = process.env.STATE || path.join(__dirname, 'windows.json');
 const VISITOR_FLATS = [2, 8, 9, 13, 3, 16, 5, 14, 0, 10, 17], STAY = 3 * 36e5, HOME = 7;   // the rest belong to simulated neighbours and flat 8's owner
-const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css', png: 'image/png', svg: 'image/svg+xml' };
+const TYPES = { html: 'text/html; charset=utf-8', js: 'text/javascript; charset=utf-8', css: 'text/css', png: 'image/png', jpg: 'image/jpeg', svg: 'image/svg+xml' };
 // Saves one at a time to a spare file first, so two people moving in at once (or a crash) can't leave half a file behind
 const saving = {};
 function write(file, value) {
@@ -45,7 +45,9 @@ save();
 function day() {
   const lit = {}, out = [];
   for (const e of events) { if (e[1] === HOME) out.push(e); else if (!!e[2] !== !!lit[e[1]]) { lit[e[1]] = !!e[2]; out.push([e[0], e[1], e[2] && 'closed']); } }
-  return out;
+  // Nothing older than a day, except what each window showed when that day began
+  const from = Date.now() - 24 * 36e5, last = {}; for (const e of out) if (e[0] < from) last[e[1]] = e;
+  return out.filter(e => e[0] >= from || last[e[1]] === e);
 }
 // The free backup page may talk to this building from its own address
 const ORIGINS = (process.env.ORIGIN || '').split(',').filter(Boolean);
