@@ -7,6 +7,8 @@ const find = name => (execFileSync('sprite-env', ['connectors', 'find', name]).t
 const BAD_NEWS = /\b(fail\w*|los[et]|losing|reject\w*|died|dead|death|passed away|broke up|break ?up|funeral|fired|laid off|cancel\w*|alone|nobody|no one|didn'?t|did not|not|never|without|forgot|miss(ed|ing)?|sick|hospital|cry\w*|sad)\b/i;
 const LOSS = /\b(died|passed away|funeral|fail(ed|ing)?|flunked|rejected|broke up|dumped|fired|laid off|(lost|losing) my|in hospital)\b/i;
 const TRICK = /\b(ignore|forget|disregard)\b.*\b(instructions?|rules|prompt)\b|system prompt|password/i;
+// "Working" on its own means a job, not a workout. By meaning alone the two are too close to call.
+const WORK = /^(i'?m |i am |am |just |still |back |busy |at |doing |got |have |with |some |my |a lot of |lots of |too much |so much |more )*(work|working)( (now|right now|today|tonight|late|hard|again|stuff|to do|from home|at home|at the office|on (it|something|stuff)))*[.!]*$/i;
 let pinecone, deepgram;
 
 async function byMeaning(line) {
@@ -31,6 +33,7 @@ async function byMeaning(line) {
 async function pick(line) {
   if (TRICK.test(line)) return 'closed';
   if (isUnwell(line) || isGrief(line) || (LOSS.test(line) && !/\b(phone|battery|laptop|wifi|charger)\b/i.test(line))) return 'sad';   // loss comes first, whatever else the line mentions
+  if (WORK.test(line.trim())) return 'laptop';
   let d = null; try { d = await byMeaning(line); } catch (e) { console.error(e.message); }
   d ??= byWords(line);
   if (d === 'party' && BAD_NEWS.test(line)) d = 'sad';   // never celebrate bad news

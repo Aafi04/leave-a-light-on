@@ -81,10 +81,11 @@ The connectors' keys stay with Fly.io. There are none on the Sprites or in this 
 
 ## How well it works
 
-The matching was tested on 40 lines written after the last change to its examples, none of them close to an example:
+The matching was tested on 40 lines, none of them close to an example:
 
-- **30 of 40 were right.** Seven of the ten misses closed the curtains, which is what should happen when it isn't sure. Three showed a wrong shadow, such as cooking for "digging into a bowl of poha". Nothing was tuned afterwards.
+- **30 of 40 were right.** Seven of the ten misses closed the curtains, which is what should happen when it isn't sure. Three showed a wrong shadow, such as cooking for "digging into a bowl of poha". Nothing was tuned because of them.
 - **Easier sets score higher:** 37 of 40, 38 of 40, 50 of 50 and 24 of 25. Those lines are close to the examples, or helped to choose them, so treat them as a check that nothing broke.
+- **Short lines were a blind spot.** On 29 December I typed "working" and my shadow lifted weights. I added a rule and a few examples, and now 74 of 74 one-to-four-word lines come out right. It was 69 before, and those lines helped with the fix, so don't read that as a fair score. The 40 lines above scored the same before and after.
 - **Speed:** about 2 seconds for an answer, a little more if you speak.
 
 The agent's plan was tested on made-up days with the real Claude. My usual wait is two hours:
