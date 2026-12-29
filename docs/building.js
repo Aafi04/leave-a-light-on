@@ -276,7 +276,7 @@
   const relabel = () => { for (let i = 0; i < FLATS; i++) hits.children[i].setAttribute('aria-label', describe(i)); if (calm) frame(0); };
   function moveIn(d, where, seen, at = Date.now()) {
     if (!you || where !== mine) { litAt = performance.now() / 1000; movedAt = performance.now(); }
-    mine = where; you = { doing: d, at, flat: where }; try { localStorage[YOU] = JSON.stringify(you); } catch { /* private browsing */ }
+    mine = where; you = { doing: d, at, flat: where, unsent: !seen }; try { localStorage[YOU] = JSON.stringify(you); } catch { /* private browsing */ }
     say((d === 'closed' ? "I don't have a shadow for that yet, so your curtains are closed and your light is on." : `Your shadow is ${DOING[d].replace('their', 'your')}.`) + (d === 'sad' ? ' If it gets heavy, findahelpline.com has people to talk to.' : '') + (seen ? '' : ' Only you can see it right now.'));
     relabel();
   }
@@ -310,7 +310,7 @@
     try {
       const r = await fetch(API + 'api/building', { cache: 'no-store', signal: AbortSignal.timeout(12000) }); if (!r.ok) throw 0; const d = await r.json(); others = {}; home = d.home ?? home; looked = d.looked || 0; times = d.looks || 0; tape = null; where.textContent = 'Others see your shadow, never your words. Pinecone matches what you type; Deepgram listens if you speak.'; if (!recorded.hidden) { recorded.hidden = true; layout(); }
       // Still yours only if the building remembers the same move; otherwise it went dark or someone else lives there now
-      if (you && online && !d.windows.some(w => w.flat === mine && w.at === you.at)) { if (owner === false) say(d.windows.some(w => w.flat === mine) ? 'The building was full, so somebody new has moved into your flat. Say what you\'re doing to move back in.' : 'Three hours are up, so your light has gone out. Say what you\'re doing to light it again.'); you = null; }
+      if (you && online && !d.windows.some(w => w.flat === mine && w.at === you.at)) { if (owner === false && !you.unsent) say(d.windows.some(w => w.flat === mine) ? 'The building was full, so somebody new has moved into your flat. Say what you\'re doing to move back in.' : 'Three hours are up, so your light has gone out. Say what you\'re doing to light it again.'); you = null; }
       if (you && !d.windows.some(w => w.flat === mine && w.at === you.at)) you = null;
       for (const w of d.windows) if (!(you && w.flat === mine)) { others[w.flat] = w.doing; if (w.home) home = w.flat; }
       if (!online) { online = true; mic.hidden = !(navigator.mediaDevices && window.MediaRecorder); }

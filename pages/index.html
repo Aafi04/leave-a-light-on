@@ -6,7 +6,7 @@
 <meta name="description" content="If you live alone, who notices when you go quiet? A small building where an AI agent keeps a light on.">
 <meta property="og:type" content="website"><meta property="og:title" content="Leave a Light On"><meta property="og:url" content="https://street-cakk2.sprites.app/">
 <meta property="og:description" content="If you live alone, who notices when you go quiet? An AI agent keeps my window, and knows when to worry.">
-<meta property="og:image" content="https://street-cakk2.sprites.app/card.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image" content="https://street-cakk2.sprites.app/card.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A snowy brick building at night with fairy lights. One gold window shows a shadow drinking tea; blue windows are simulated neighbours.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230a1128'/%3E%3Cpath d='M8 5h16v22H8z' fill='%23f7bd62'/%3E%3Cpath d='M16 5v22M8 15h16' stroke='%23241320' stroke-width='2'/%3E%3C/svg%3E">
@@ -68,6 +68,6 @@
 </form>
 <dialog aria-labelledby="who"><canvas width="640" height="720"></canvas><div><h2 id="who"></h2><p></p><ol hidden></ol><details hidden><summary>How it handled four made-up silences</summary><small>Each time it is noon, two hours past their usual time, and there hasn't been a word. The answers are what the real agent said on 29 December. Tap one.</small><p role="status">&nbsp;</p></details><details hidden><summary>How it answered six made-up entries</summary><small>Made-up calendar entries. The answers are what the real agent said on 29 December. Tap one.</small><p role="status">&nbsp;</p></details><small id="about" hidden></small><div class="act"><button type="button" id="tap">Knock</button><form method="dialog" style="all:unset"><button autofocus>Step back</button></form></div></div></dialog>
 <dialog id="letter" aria-labelledby="subject"><form method="dialog"><p class="to">A letter for you, their friend</p><h2 id="subject" tabindex="-1" autofocus>Could you check on Asha?</h2><p>Asha asked me to write to you if I ever went too long without hearing from them.</p><p>I usually do by 10:00. Today I haven't, and they didn't answer when I asked if they were okay. It may be nothing, like a flat phone battery. Could you call them?</p><p>I'm a small computer program, not an emergency service, and I can't check on them any other way. I'll write again when I hear from them.</p><p>The building</p><button value="knock">Knock on their door</button><button value="">Stop the story</button></form></dialog>
-<script src="live.js"></script><script src="shadows/figure.js"></script><script src="shadows/moves.js"></script><script src="words.js"></script><script src="building.js"></script>
+<script src="live.js"></script><script src="shadows/figure.js"></script><script src="shadows/moves.js"></script><script src="words.js"></script><script src="building.js" onerror="document.querySelector('header p').textContent='The building didn\'t load. Please reload the page.'"></script>
 </body>
 </html>

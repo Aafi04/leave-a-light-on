@@ -2,7 +2,7 @@
 
 **If you live alone, who notices when you go quiet?**
 
-![A snowy brick building at night. One gold window shows a shadow drinking tea; the blue windows are simulated neighbours.](pages/card.png)
+![A snowy brick building at night. One gold window shows a shadow drinking tea; the blue windows are simulated neighbours.](pages/card.jpg)
 
 A small snowy apartment building where every lit window is somebody's day, shown only as a shadow. An AI agent keeps mine. It reads my calendar and moves my shadow. I've told it when I'm usually up, and if it hasn't heard from me a while after that, it asks if I'm okay, and then it writes to a friend. (I haven't set one yet, so for now the friend's letter [comes to my own inbox](#whats-real-and-what-isnt).)
 
