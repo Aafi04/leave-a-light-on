@@ -1,0 +1,8 @@
+// The letter in the page's story must be the one the agent really writes. Run from the project folder: node tools/test/story.js
+const fs = require('fs'), { letters } = require('../../home/late.js'), html = fs.readFileSync('pages/index.html', 'utf8'), js = fs.readFileSync('pages/building.js', 'utf8');
+const real = letters({ name: 'Asha', friend: 'you', usual: '10:00', answerHours: 1 }), box = html.match(/<dialog id="letter"[\s\S]*?<\/dialog>/)[0], shown = box.replace(/<button[\s\S]*?<\/button>/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+const checks = [['subject', shown.includes(real.tell.subject)], ...real.tell.text.split('\n\n').slice(1).map((p, i) => ['paragraph ' + (i + 1), shown.includes(p.trim())]), ['relief', js.replace(/\\u2019/g, "'").includes("I've heard from Asha. Thank you for looking out for them.") && real.relief.text.includes("I've heard from Asha. Thank you for looking out for them.")], ['guest flat has the same words', fs.readFileSync('pages/words.js', 'utf8') === fs.readFileSync('flat/words.js', 'utf8')]];
+// With no friend chosen, everything goes to the owner, and the letters must say so
+const same = letters({ name: 'Asha', friend: 'your friend', usual: '10:00', answerHours: 1, ownEmail: 'me', friendEmail: 'me' });
+checks.push(['own inbox: every letter goes there and says so', Object.values(same).every(l => l.to === 'me' && /comes to you/.test(l.text))], ['a real friend: none says so', Object.values(real).every(l => !/comes to you/.test(l.text))]);
+let ok = 0; for (const [name, good] of checks) good ? ok++ : console.log('BAD', name); console.log(ok + '/' + checks.length); process.exit(ok === checks.length ? 0 : 1);
