@@ -204,7 +204,8 @@ http.createServer(safely((req, res) => {
     // How long the agent decided to wait today before worrying: only shorter, usual or longer, and why, from a fixed list
     if (m.plan === null) { delete home.plan; saveHome(); return done(204); }
     if (m.plan) { if (!PLANS.has(m.plan.why) || ![-1, 0, 1].includes(m.plan.wait) || !(m.plan.days >= 0 && m.plan.days <= 7)) return done(400); home.plan = { at: Date.now(), why: m.plan.why, wait: m.plan.wait, days: Math.floor(m.plan.days) }; saveHome(); return done(204); }
-    if (windows[HOME] && Date.now() - (windows[HOME].said || 0) < 90 * 6e4) return done(202);   // what they said themselves comes first
+    // What they said themselves comes first: for 90 minutes over anything, and for the full three hours over having nothing to go by
+    if (windows[HOME] && Date.now() - (windows[HOME].said || 0) < (d === null ? STAY : 90 * 6e4)) return done(202);
     if (d === null) delete windows[HOME]; else if (EX.has(d)) windows[HOME] = { key: 'home', doing: d, at: Date.now(), ...(WHY.has(m.why) && { why: m.why }) }; else return done(400);
     save(); done(204);
   });

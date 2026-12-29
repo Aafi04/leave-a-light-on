@@ -38,6 +38,12 @@ setTimeout(async()=>{try{
  await door({asking:true});t('asked: a line is no answer',''+await say('tea')==='false,still'&&(await me()).asking===true);await k('n'.repeat(32),{flat:7},'41');const kn=(await g(O))[0];await k(O,{back:kn.id},'42');t('asked: nor is a wave',(await me()).asking===true);
  t('strangers cannot answer',(await fetch(U+'home/okay',{method:'POST',headers:{'x-window':C}})).status===404&&(await me()).asking===true);await me('/okay','POST');t('asked: the button is',(await me()).asking===false);}
  {const e=(await (await fetch(U+'day')).json()).events.filter(e=>e[1]===7).map(e=>e[2]);t('nothing older than a day, but what was on when it began',e.join().startsWith('tea,laptop,party'));}
+ // How long the owner's own words hold: 90 minutes over a calendar entry, three hours over nothing to go by
+ {const M=6e4,till=async(ago,m)=>{const e=fs.mkdtempSync(path.join(os.tmpdir(),'s')),at=Date.now()-ago*M;fs.writeFileSync(e+'/w',JSON.stringify({7:{key:'home',doing:'laptop',why:'said',at,said:at}}));
+  const q=spawn('node',['street/server.js'],{env:{...process.env,PORT:8195,DOOR:8196,STATE:e+'/w',HOME_STATE:e+'/h',KNOCKS:e+'/k',DAY:e+'/d',OWNER:'',DOOR_KEY:'second-lock'},stdio:'ignore'});await new Promise(ok=>setTimeout(ok,900));
+  const st=await fetch('http://127.0.0.1:8196/home',{method:'POST',headers:{'x-door':'second-lock'},body:JSON.stringify(m)}).then(r=>r.status),w=(await (await fetch('http://127.0.0.1:8195/api/building')).json()).windows.find(w=>w.flat===7);const gone=new Promise(ok=>q.on('exit',ok));q.kill();await gone;return st+' '+(w?w.doing:'dark')};
+  const bus={doing:'bus',why:'calendar'},none={doing:null,why:null};
+  t('80 minutes: their words stay',await till(80,bus)==='202 laptop'&&await till(80,none)==='202 laptop');t('100 minutes: the calendar wins',await till(100,bus)==='204 bus');t('100 minutes: nothing to go by does not',await till(100,none)==='202 laptop');t('after three hours it goes dark',(await till(181,none)).endsWith('dark'));}
  // Tricks that once worked, or nearly
  for(const flat of [{toString:1},{},[],[8],'8',null,1e9,-1,1.5])t('odd flat '+JSON.stringify(flat),(await k(A,{flat},'60'))[0]===404);t('odd answers',(await k(A,{back:{toString:1}},'60'))[0]===404&&(await k(A,[],'60'))[0]===404);t('still up after that',await raw('/api/building')===200);
  {for(let i=0;i<6;i++)await k('knocker'+i+'x'.repeat(20),{flat:7},'61');t('one address cannot fill the owner\'s door',(await g(O)).length<=3);}
