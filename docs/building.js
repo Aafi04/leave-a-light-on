@@ -12,7 +12,7 @@
     12: [[0, 'read'], [2, 'tea'], [4, 'bus'], [5, 'cat'], [7, 'sleep'], [13, 'scroll'], [14, 'cook'], [16, 'gaze'], [18, 'gift'], [19, 'call'], [21, 'game'], [23, 'read']],
     15: [[0, 'cat'], [1, 'sleep'], [6, 'lift'], [7, 'shower'], [8, 'eat'], [10, 'sweep'], [12, 'cook'], [14, 'read'], [16, 'dog'], [18, 'dance'], [20, 'tree'], [21, 'tea'], [23, 'cat']],
   };
-  let mine = 2, online = false, others = {}, home = 7;   // flat 8 (number 7 here) belongs to the owner
+  let mine = 2, online = false, known = false, others = {}, home = 7;   // flat 8 (number 7 here) belongs to the owner
   const cv = document.querySelector('#scene'), c = cv.getContext('2d'), hits = document.querySelector('#flats');
   const back = document.createElement('canvas'), tiles = Array.from({ length: FLATS }, () => document.createElement('canvas')); let turn = 0, hush = 1;
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -198,7 +198,8 @@
   let looked = 0, times = 0, kept = null;
   async function diary(i) {
     bullets([`Looks at their day every 10 minutes${tape ? ' while the building is open' : times ? `: ${times} time${times > 1 ? 's' : ''} so far today${looked ? `, last ${ago(looked)}` : ''}` : ''}.`, 'Claude reads the calendar on a small computer of its own. This page only gets one word, like \u201claptop\u201d.', 'Checks on them once a day, so it is no alarm button.', owner ? 'Writes real emails. No friend is set yet, so every letter comes to you.' : 'Writes real emails. No friend is set yet, so all of them go to the person who lives here.', tape && 'Sleeping hours are left out of this recording.']);
-    let d = tape; if (!d) try { d = await (await fetch(API + 'api/day', { cache: 'no-store', signal: AbortSignal.timeout(8000) })).json(); kept = d; } catch { d = kept; if (!d) { if (shown === i) whose.textContent += " The building can't be reached right now, so there is no diary to show."; return; } }
+    if (!tape) { const li = document.createElement('li'); li.textContent = 'One moment\u2026'; log.replaceChildren(li); did.hidden = log.hidden = false; }
+    let d = tape; if (!d) try { d = await (await fetch(API + 'api/day', { cache: 'no-store', signal: AbortSignal.timeout(8000) })).json(); kept = d; } catch { d = kept; if (!d) { if (shown === i) { did.hidden = log.hidden = true; if (!known) words.textContent = 'No answer from the building'; whose.textContent += " The building can't be reached right now, so there is no diary to show."; } return; } }
     if (shown !== i) return;
     const { events, plan } = d, date = t => new Date(t).toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), today = date(tape ? d.to : Date.now());
     const when = t => new Date(t).toLocaleString('en-GB', { ...(date(t) !== today && { weekday: 'short' }), hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Kolkata' });
@@ -213,16 +214,22 @@
 
   // Looking into one window
   const dlg = document.querySelector('dialog'), big = dlg.querySelector('canvas'); let shown = null;
+  // Who lives here and what they're doing. On a slow connection the card can open before the building has answered, and then it must not guess.
+  let headed = ''; const headline = f => {
+    const i = shown, isHome = i === home, me = f.kind === 'you', soon = isHome && !known && !tape; headed = f.kind + f.doing + soon;
+    dlg.querySelector('h2').textContent = me ? 'Your window' : `Flat ${i + 1}`; words.textContent = soon ? 'One moment\u2026' : f.doing === 'candle' ? 'No shadow right now' : f.doing === 'closed' ? 'Curtains closed' : cap(me ? DOING[f.doing].replace('their', 'your') : DOING[f.doing]);
+    whose.textContent = me ? (owner ? 'Your AI agent keeps this window.' : 'Others see this shadow, never your words. It stays lit for three hours.') : isHome && tape ? `A real person's window, recorded on ${tapeDay()}.` : isHome ? (f.doing === 'candle' && !soon ? "A real person lives here. Nothing says what they're doing, so their AI agent left a candle." : 'A real person lives here. Their AI agent keeps this window.') : f.kind === 'real' ? 'A real visitor.' : 'A simulated neighbour, not a real person.';
+    tap.hidden = me || (f.kind === 'real' && !online);
+  };
+  const refresh = () => { if (!dlg.open || shown === null || trying) return; const f = flat(shown); if (f.kind !== 'empty' && f.kind + f.doing + (shown === home && !known && !tape) !== headed) headline(f); };
   function open(i) {
     if (replay || story) return; trying = null;
     const f = flat(i);
     if (f.kind === 'empty') { say('That flat is empty. Type what you\'re doing to light one up.'); line.focus(); return; }
-    const isHome = i === home, me = f.kind === 'you';
-    shown = i; dlg.querySelector('h2').textContent = me ? 'Your window' : `Flat ${i + 1}`; words.textContent = f.doing === 'candle' ? 'No shadow right now' : f.doing === 'closed' ? 'Curtains closed' : cap(me ? DOING[f.doing].replace('their', 'your') : DOING[f.doing]);
-    whose.textContent = me ? (owner ? 'Your AI agent keeps this window.' : 'Others see this shadow, never your words. It stays lit for three hours.') : isHome && tape ? `A real person's window, recorded on ${tapeDay()}.` : isHome ? (f.doing === 'candle' ? "A real person lives here. Nothing says what they're doing, so their AI agent left a candle." : 'A real person lives here. Their AI agent keeps this window.') : f.kind === 'real' ? 'A real visitor.' : 'A simulated neighbour, not a real person.';
+    const isHome = i === home, me = f.kind === 'you'; shown = i; headline(f);
     did.hidden = log.hidden = true; more.open = hushes.open = quiz.open = false; told.textContent = '\u00a0'; hushes.hidden = quiz.hidden = !isHome; more.hidden = !isHome && !(me && online); more.firstElementChild.textContent = isHome ? 'How the agent works' : 'Where did my words go?';
     if (isHome) diary(i); else if (me) bullets([`A sealed-off computer turned them into one word, \u201c${f.doing}\u201d. Then it forgets them.`]);
-    tag.hidden = true; tap.hidden = me || (f.kind === 'real' && !online); tap.disabled = false; tap.textContent = 'Knock';
+    tag.hidden = true; tap.disabled = false; tap.textContent = 'Knock';
     dlg.showModal(); if (calm) frame(0);
   }
   // A knock says hello without words. Simulated neighbours answer at once; a real person sees it next time they look.
@@ -314,13 +321,13 @@
       if (you && online && !d.windows.some(w => w.flat === mine && w.at === you.at)) { if (owner === false && !you.unsent) say(d.windows.some(w => w.flat === mine) ? 'The building was full, so somebody new has moved into your flat. Say what you\'re doing to move back in.' : 'Three hours are up, so your light has gone out. Say what you\'re doing to light it again.'); you = null; }
       if (you && !d.windows.some(w => w.flat === mine && w.at === you.at)) you = null;
       for (const w of d.windows) if (!(you && w.flat === mine)) { others[w.flat] = w.doing; if (w.home) home = w.flat; }
-      if (!online) { online = true; mic.hidden = !(navigator.mediaDevices && window.MediaRecorder); }
+      known = true; if (!online) { online = true; mic.hidden = !(navigator.mediaDevices && window.MediaRecorder); }
       if (owner === null) { const o = await fetch(API + 'api/home', { headers: { 'x-window': id } }); owner = o.ok; }
       if (owner) {
         const w = d.windows.find(w => w.home), o = await (await fetch(API + 'api/home' + (fresh ? '?back' : ''), { headers: { 'x-window': id }, cache: 'no-store' })).json(); mineNotes = o.notes || null;
         mine = 7; you = w ? { doing: w.doing, at: w.at, flat: 7 } : null; delete others[7]; checkIn(o);
       }
-      relabel(); pointAt(); await door().catch(() => {});
+      relabel(); refresh(); pointAt(); await door().catch(() => {});
     } catch { online = false; mic.hidden = true; await offline(); }
   }
   // The live building can't be reached: show the recorded day, and say so
@@ -329,7 +336,7 @@
     if (!tape) try { const r = await fetch('day.json'); if (!r.ok) return; tape = await r.json(); } catch { return; }
     home = tape.home; others = {}; where.textContent = 'What you type stays in this browser.'; const d = taped(); if (d) others[home] = d;
     if (you && Date.now() - you.at > 3 * HOUR) you = null; if (mine === home) { mine = 2; you = null; }
-    recorded.textContent = `The live building is closed right now. Flat ${home + 1} is a recording, made on ${tapeDay()}.`; const fresh = recorded.hidden; recorded.hidden = false; if (fresh) layout(); relabel(); pointAt();
+    recorded.textContent = `The live building is closed right now. Flat ${home + 1} is a recording, made on ${tapeDay()}.`; const fresh = recorded.hidden; recorded.hidden = false; if (fresh) layout(); relabel(); refresh(); pointAt();
   }
   // The first thing to understand: one of these windows is real, and an agent runs it. Said once, then it gets out of the way.
   const tag = document.querySelector('#tag'); let pointed = false;
