@@ -49,6 +49,8 @@ async function film(name, folder) {
     await c.cdp('Page.addScriptToEvaluateOnNewDocument', { source: "try { localStorage['light.tour'] = '1'; } catch { /* no page yet */ }" + CLOCK(!s.real) });
     await c.cdp('Page.navigate', { url: s.real ? REAL : COPY });
     for (let i = 0; i < 60; i++) { await wait(100); await c.js(`window.__tick && __tick(33)`); }
+    // The real building can be slow to answer: wait until flat 8 shows what the building says
+    if (s.real) for (let i = 0; i < 600 && await c.js(`!document.querySelectorAll('#flats button')[7] || !performance.getEntriesByType('resource').some(r => r.name.endsWith('/api/building') && r.responseEnd)`); i++) { await wait(100); await c.js('window.__tick && __tick(33)'); }
     // Our own words go over the picture instead of the page's small ones; the notes that aren't part of the story are left out
     await c.js(`{ const e = document.createElement('style'); e.textContent = '#tale,#tag,#guide,header,.skip{opacity:0!important}*{caret-color:transparent!important}'; document.head.append(e); }`);
     await c.js(`__tick(20000)`); for (let i = 0; i < 40; i++) await c.js(`__tick(33)`);
@@ -56,7 +58,7 @@ async function film(name, folder) {
     for (const b of s.before || []) await run(b);
     const n = Math.round(s.secs * FPS), todo = Object.entries(s.at || {}).map(([t, w]) => [+t, w]);
     for (let i = 0; i < n; i++) {
-      const t = i / FPS; while (todo.length && todo[0][0] <= t) { await run(todo.shift()[1]); await wait(s.real ? 1500 : 60); }
+      const t = i / FPS; while (todo.length && todo[0][0] <= t) { await run(todo.shift()[1]); await wait(s.real ? 9000 : 60); }
       await c.js(`__tick(${1000 / FPS})`); let [x, y, w] = camera(keys, t); w = Math.min(w, PAGE); x = Math.max(w / 2, Math.min(PAGE - w / 2, x)); y = Math.max(w / 2, Math.min(PAGE - w / 2, y));
       const r = await c.cdp('Page.captureScreenshot', { format: 'jpeg', quality: 93, clip: { x: x - w / 2, y: y - w / 2, width: w, height: w, scale: SIZE / (w * SHARP) } });
       fs.writeFileSync(path.join(folder, `${name}-${String(i).padStart(4, '0')}.jpg`), Buffer.from(r.data, 'base64'));
