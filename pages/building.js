@@ -134,7 +134,7 @@
   // The whole day in ten seconds
   const again = document.querySelector('#replay'), clock = document.querySelector('#clock');
   async function play() {
-    if (replay) { replay.stop = true; return; } if (story) return; tag.hidden = true;
+    settled(); if (replay) { replay.stop = true; return; } if (story) return; tag.hidden = true;
     let d = tape; if (online) try { d = await (await fetch(API + 'api/day', { cache: 'no-store', signal: AbortSignal.timeout(10000) })).json(); } catch { d = null; }
     d ||= { to: Date.now(), events: [] };
     const from = d.to - DAY, t0 = performance.now(), me = replay = {}; again.textContent = 'Stop'; say(''); document.body.classList.add('replaying');
@@ -159,7 +159,7 @@
     c.save(); c.translate(cx, cy); c.rotate(Math.sin(k * 7) * 0.12 * (1 - k)); c.shadowColor = '#0009'; c.shadowBlur = 18; c.fillStyle = '#fff6de'; c.beginPath(); c.roundRect(-s / 2, -s / 3, s, s * 0.66, s * 0.03); c.fill(); c.shadowBlur = 0; c.strokeStyle = '#c4742b'; c.lineWidth = Math.max(1, s * 0.018); c.beginPath(); c.moveTo(-s / 2, -s / 3); c.lineTo(0, s * 0.06); c.lineTo(s / 2, -s / 3); c.stroke(); c.fillStyle = '#c9402f'; c.beginPath(); c.arc(0, s * 0.06, s * 0.055, 0, 7); c.fill(); c.restore();
   }
   async function act() {
-    if (story) { story.stop(); return; } if (replay) { replay.stop = true; await new Promise(ok => setTimeout(ok, 600)); }
+    settled(); if (story) { story.stop(); return; } if (replay) { replay.stop = true; await new Promise(ok => setTimeout(ok, 600)); }
     const me = story = { hush: 0.3, doing: nowDoing(NEIGHBOURS[STAR]), at: -1e9 }; let ended = false, wake = () => {}; me.stop = () => { ended = true; wake(); };
     const beat = ms => new Promise(ok => { if (ended) return ok(); wake = ok; setTimeout(ok, ms); }), scene = (time, text, sign) => { when.textContent = time; what.textContent = text; me.sign = sign || null; if (calm) frame(0); };
     tag.hidden = end.hidden = true; say(''); start.textContent = 'Stop'; taleBox.hidden = false; document.body.classList.add('telling');
@@ -234,7 +234,7 @@
   };
   const refresh = () => { if (!dlg.open || shown === null || trying) return; const f = flat(shown); if (f.kind !== 'empty' && f.kind + f.doing + (shown === home && !known && !tape) !== headed) headline(f); };
   function open(i) {
-    if (replay || story) return; trying = null;
+    settled(); if (replay || story) return; trying = null;
     const f = flat(i);
     if (f.kind === 'empty') { say('That flat is empty. Type what you\'re doing to light one up.'); line.focus(); return; }
     const isHome = i === home, me = f.kind === 'you'; shown = i; headline(f);
@@ -321,7 +321,7 @@
   const help = document.querySelector('#help'), stayed = help.querySelector('span'); help.querySelector('button').onclick = () => { help.hidden = true; if (owner) look(); line.focus(); };
   const showHelp = typed => { line.value = ''; say(''); end.hidden = true; stayed.hidden = !typed; help.hidden = false; help.focus(); };
   form.onsubmit = e => {
-    e.preventDefault(); const s = line.value.trim(); if (!s) { line.focus(); return; } if (replay) replay.stop = true; end.hidden = help.hidden = true;
+    e.preventDefault(); const s = line.value.trim(); settled(); if (!s) { line.focus(); return; } if (replay) replay.stop = true; end.hidden = help.hidden = true;
     if (inDanger(s)) { showHelp(true); if (owner && online) fetch(API + 'api/home/low', { method: 'POST', headers: { 'x-window': id } }).catch(() => {}); return; }   // never sent anywhere
     if (online) tell(JSON.stringify({ line: s }), 'application/json', s); else { line.value = ''; moveIn(matchLine(s) || 'closed', mine, false); }
   };
@@ -357,12 +357,14 @@
   }
   // The tour starts by itself only the very first time somebody opens the page. The button plays it again.
   const guide = document.querySelector('#guide'), TOURED = 'light.tour'; let newcomer = true; try { newcomer = !localStorage[TOURED]; } catch { /* private browsing */ }
+  // Somebody who has pressed something already knows their way around
+  const settled = () => { if (!newcomer || Tour.on) return; newcomer = false; try { localStorage[TOURED] = '1'; } catch { /* private browsing */ } };
   const around = s => { const r = document.querySelector(s).getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
   function tour() {
     if (story || replay || dlg.open || Tour.on) return; tag.hidden = true;
     Tour.start([
       { at: () => [geo.x0, geo.y0 - geo.w * 0.6, geo.bw, geo.ground - geo.y0 + geo.w * 0.6], title: "Every lit window is somebody's day", text: 'Gold windows are real people. Blue ones are simulated neighbours.', sides: ['left', 'below', 'above'], block: true },
-      { at: () => [...geo.at(home), geo.w, geo.h], title: owner ? 'This one is yours' : tape ? 'This one belongs to a real person' : 'A real person lives here', text: () => `An AI agent reads ${owner ? 'your' : 'their'} calendar and moves ${owner ? 'your' : 'their'} shadow.${flat(home).doing === 'candle' ? ' Nothing to go by right now, so it left a candle.' : ''} You can tap any window to look in.`, sides: ['left', 'below', 'above'], then: go => dlg.addEventListener('close', go, { once: true }) },
+      { at: () => [...geo.at(home), geo.w, geo.h], title: owner ? 'This one is yours' : tape ? 'This one belongs to a real person' : 'A real person lives here', text: () => `An AI agent reads ${owner ? 'your' : 'their'} calendar and moves ${owner ? 'your' : 'their'} shadow.${(known || tape) && flat(home).doing === 'candle' ? ' Nothing to go by right now, so it left a candle.' : ''} You can tap any window to look in.`, sides: ['left', 'below', 'above'], then: go => dlg.addEventListener('close', go, { once: true }) },
       { at: () => around('#what'), title: 'And if they go quiet?', text: "The agent asks if they're okay. If nobody answers, it writes to a friend. Press this to watch it happen.", sides: ['below', 'left'] },
       { at: () => around('.row'), title: 'Your turn', text: "Type what you're doing and a window lights up. Others see your shadow, never your words.", sides: ['above'] },
     ], finished => { newcomer = false; try { localStorage[TOURED] = '1'; } catch { /* private browsing */ } if (finished) line.focus({ preventScroll: true }); else if (finished === false) pointAt(); });
@@ -398,7 +400,8 @@
       const stop = setTimeout(() => rec && rec.stop(), 8000); rec.start(); mic.textContent = 'Done'; mic.setAttribute('aria-pressed', 'true'); say('Say what you\'re doing.');
     } catch { rec = null; say('The microphone is off for this page. You can type instead.'); }
   };
-  look(true).then(welcome); setInterval(() => { if (!document.hidden) look(); }, 60000);
+  // The tour doesn't wait for a slow building; when the answer comes, whatever moved is pointed at again
+  const first = look(true); Promise.race([first, new Promise(ok => setTimeout(ok, 900))]).then(welcome); first.then(() => { if (Tour.on) dispatchEvent(new Event('resize')); }); setInterval(() => { if (!document.hidden) look(); }, 60000);
   setInterval(() => { if (!document.hidden && online && expecting > Date.now()) door().catch(() => {}); }, 15000);   // look more often just after knocking
   document.addEventListener('visibilitychange', () => { if (!document.hidden) look(true).then(() => { if (newcomer && !Tour.on) welcome(); }); });
   addEventListener('resize', () => { layout(); if (home >= 0) placeTag(); if (calm) frame(0); });
