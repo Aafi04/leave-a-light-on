@@ -25,7 +25,7 @@ const dayNow = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ko
 const WHY = new Set(['calendar', 'special', 'habit']), PLANS = new Set(['normal', 'late night', 'busy', 'celebration', 'day off']); let looked = 0, warmed = 0;
 // The agent's own diary lines about checking on the owner. Only these words, and strangers don't see a silence until the owner is back.
 const NOTES = new Set(['fine', 'wait', 'ask', 'tell', 'back']), SILENCE = new Set(['nothing', 'quiet', 'up late', 'busy', 'celebration', 'around', 'limit']);
-const notes = all => (home.notes || []).filter(n => Date.now() - n.at < 2 * 864e5 && (all || open(n))).map(n => all && !open(n) ? { ...n, mine: true } : n), open = n => n.what === 'fine' || home.seen > n.at;
+const notes = all => (home.notes || []).filter(n => Date.now() - n.at < 2 * 864e5 && (all || open(n))).map(n => all && !open(n) ? { ...n, mine: true } : n), open = n => n.what === 'fine' || n.what === 'back' || home.seen > n.at;
 const DAYFILE = process.env.DAY || path.join(__dirname, 'day.json');
 let events = []; try { events = JSON.parse(fs.readFileSync(DAYFILE)) || []; } catch { /* first run */ }
 const over = {};   // when a light ran out, if that is why it is off

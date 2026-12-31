@@ -37,7 +37,7 @@ It wakes up every ten minutes on its own small computer, whether or not anyone i
 - **Gold windows are real people.** Flat 8 is mine. The others are visitors, and they go dark three hours after their last line.
 - **Blue windows are simulated.** Six neighbours follow a fixed timetable so the building isn't empty. They are labelled.
 - **The story about Asha is acted out** by a simulated neighbour. The letter in it is the one the real code writes, and a test checks that the two still match.
-- **The late light's emails are on, but my friend's letter comes to me.** I haven't set a friend yet, so the question and the friend's letter both go to my own inbox, and nobody else is written to. The letters say so too. I tested the question, the friend's letter and the "they're okay" letter for real, with a sped-up clock. On 30 December the first two also went out on [a real quiet day](#a-real-quiet-day). The two letters about the page being down are tested only with a pretend mailbox.
+- **The late light's emails are on, but my friend's letter comes to me.** I haven't set a friend yet, so the question and the friend's letter both go to my own inbox, and nobody else is written to. The letters say so too. I tested the question, the friend's letter and the "they're okay" letter for real, with a sped-up clock. On 30 and 31 December all three also went out on [a real quiet day](#a-real-quiet-day). The two letters about the page being down are tested only with a pretend mailbox.
 - **The made-up silences and calendar entries** show answers the real agent gave on 29 December 2026. They aren't worked out again while you watch.
 - **It is not an emergency service.** It's a nudge to one friend, and it can fail like any other software. It checks **once a day**: with my usual two-hour wait, my friend would hear between 9 and 33 hours after the last sign of me, and up to 39 on a day it waits longest. If the agent's own computer stops, nobody is told. If you type something like "I fell and can't get up" or "I want to die", the page shows who to call and doesn't send your words anywhere. It goes by a list of phrases, so it can miss some. A line it misses could still count as an ordinary one that day.
 
@@ -103,7 +103,7 @@ The last look was tested the same way, on ten made-up silences, twice each: 20 o
 
 ### A real quiet day
 
-On 30 December it happened to me. Nobody had heard from me since the afternoon before, so that morning the agent chose to wait one hour instead of two. At 11:00 it looked at my calendar, saw that my train wasn't until the afternoon, decided that nothing explained the silence, and asked if I was okay. I didn't answer, so at 12:00 it wrote the friend's letter.
+On 30 December it happened to me. Nobody had heard from me since the afternoon before, so that morning the agent chose to wait one hour instead of two. At 11:00 it looked at my calendar, saw that my train wasn't until the afternoon, decided that nothing explained the silence, and asked if I was okay. I didn't answer, so at 12:00 it wrote the friend's letter. When I pressed "I'm okay" the next day, it wrote again to say so.
 
 I was fine, but I never found the "I'm okay" button. It only showed in the one browser where I was signed in, and the email didn't say so. That is why the email now has a link of its own.
 
