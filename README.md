@@ -8,6 +8,8 @@ A small snowy apartment building where every lit window is somebody's day, shown
 
 **Live:** https://street-cakk2.sprites.app
 
+**20-second video:** https://x.com/MohdAafi04/status/2138685717824069708 (the voice is an AI voice)
+
 **If that is closed:** https://aafi04.github.io/leave-a-light-on/ is a free copy. It shows the live building while that is up, and a labelled recording of my window when it isn't.
 
 Built for [Fly.io's Hack-mas](https://fly.io/hackmas/) between 26 and 31 December 2026. It runs on three [Sprites](https://sprites.dev).
