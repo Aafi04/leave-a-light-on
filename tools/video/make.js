@@ -3,15 +3,16 @@
 // Needs the test copy (node tools/test/look.js) and, for the real shot, the tunnel to the building.
 const http = require('http'), fs = require('fs'), path = require('path'), { spawn } = require('child_process'), { SHOTS, FPS, SIZE, chrome } = require('./shots.js');
 const OUT = path.resolve(process.argv[2] || 'video/x.mp4'), DIR = process.env.FRAMES || path.join(require('os').tmpdir(), 'light-frames');
-const day = new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }), STORY = 'Simulated neighbour. The story is sped up.';
+const filmed = s => { try { return fs.statSync(path.join(DIR, s + '-0000.jpg')).mtime.toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); } catch { return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'long' }); } }, STORY = 'Simulated neighbour. The story is sped up.';
 // [shot, seconds, words: [from, big line, small line], label]
 const CUT = [
   ['lit', 2.5, [[0, 'If you live alone,', ''], [1.15, 'who notices when\nyou go quiet?', '']], STORY],
-  ['dark', 4.1, [[0, "By now, Asha's light\nis always on.", ''], [1.7, 'Their AI agent\nchecks the day.', 'Calendar: nothing on|Up late last night? No|Last sign of them: yesterday']], STORY],
+  ['dark', 3.7, [[0, "By now, Asha's light\nis always on.", ''], [1.7, 'Their AI agent\nchecks the day.', 'Calendar: nothing on|Up late last night? No|Last sign of them: yesterday']], STORY],
   ['asks', 2, [[0, 'So it asks.', ''], [1.1, 'No answer.', '']], STORY],
-  ['letter', 2.9, [[0, 'It writes to the one\nfriend they chose.', '']], STORY],
-  ['knock', 3.3, [[0, 'The friend knocks.', ''], [1.35, 'And there they are.', '']], STORY],
-  ['real', 3.7, [[0, 'This window is real.', ''], [1.4, 'An agent keeps it.', '']], `The real page, filmed on ${day}. Its emails go only to its owner for now.`],
+  ['letter', 2.8, [[0, 'It writes to the one\nfriend they chose.', '']], STORY],
+  ['knock', 3.1, [[0, 'The friend knocks.', ''], [1.35, 'And there they are.', '']], STORY],
+  ['real', 1.4, [[0, 'This window is real.', '']], `The real page, filmed on ${filmed('real')}.`],
+  ['diary', 3.1, [[0, 'On 30 December I went\nquiet. Its agent noticed.', '']], `The real page, filmed on ${filmed('diary')}. Its emails go only to its owner for now.`],
   [null, 1.4, [[0, 'Leave a Light On', 'An AI agent on three Fly.io Sprites']], ''],
 ];
 

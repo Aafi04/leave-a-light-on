@@ -34,6 +34,7 @@ const SHOTS = {
   letter: { secs: 3.4, before: [press('#what'), 18200], look: ([x, y]) => [[0, x - 60, y + 80, 620], [1.3, 540, 475, 730], [3.4, 540, 478, 700]] },
   knock: { secs: 3.8, before: [press('#what'), 19700, press('#letter button'), 1500], look: ([x, y]) => [[0, x - 40, y + 50, 500], [1.2, x - 40, y + 50, 480], [3.8, 540, 560, 900]] },
   real: { secs: 4, real: true, star: 7, page: 800, look: ([x, y]) => [[0, x + 40, y + 10, 400], [1.39, x + 20, y - 5, 290], [1.395, 400, 400, 800], [4, 400, 405, 770]], at: { 1.4: `document.querySelectorAll('#flats button')[7].click()` } },
+  diary: { secs: 3.6, real: true, star: 7, page: 800, before: [`document.querySelectorAll('#flats button')[7].click()`], look: () => [[0, 400, 400, 800], [1.3, 552, 400, 480], [3.6, 552, 404, 460]] },
 };
 const ease = k => k * k * (3 - 2 * k);
 function camera(keys, t) { let a = keys[0], b = keys[0]; for (const k of keys) if (k[0] <= t) a = k; else { b = k; break; } if (b[0] <= a[0]) b = a; const k = a === b ? 0 : ease((t - a[0]) / (b[0] - a[0])); return [1, 2, 3].map(i => a[i] + (b[i] - a[i]) * k); }
@@ -54,7 +55,7 @@ async function film(name, folder) {
     // Our own words go over the picture instead of the page's small ones; the notes that aren't part of the story are left out
     await c.js(`{ const e = document.createElement('style'); e.textContent = '#tale,#tag,#guide,header,.skip{opacity:0!important}*{caret-color:transparent!important}'; document.head.append(e); }`);
     await c.js(`__tick(20000)`); for (let i = 0; i < 40; i++) await c.js(`__tick(33)`);
-    const star = await c.js(win(s.star ?? 4)), keys = s.look(star), run = async what => { if (typeof what === 'number') { for (let left = what; left > 0; left -= 50) { await c.js(`__tick(${Math.min(50, left)})`); } } else { await c.js(what + ';0'); await wait(60); } };
+    const star = await c.js(win(s.star ?? 4)), keys = s.look(star), run = async what => { if (typeof what === 'number') { for (let left = what; left > 0; left -= 50) { await c.js(`__tick(${Math.min(50, left)})`); } } else { await c.js(what + ';0'); await wait(s.real ? 9000 : 60); } };
     for (const b of s.before || []) await run(b);
     const n = Math.round(s.secs * FPS), todo = Object.entries(s.at || {}).map(([t, w]) => [+t, w]);
     for (let i = 0; i < n; i++) {
