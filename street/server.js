@@ -25,7 +25,9 @@ const dayNow = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Ko
 const WHY = new Set(['calendar', 'special', 'habit']), PLANS = new Set(['normal', 'late night', 'busy', 'celebration', 'day off']); let looked = 0, warmed = 0;
 // The agent's own diary lines about checking on the owner. Only these words, and strangers don't see a silence until the owner is back.
 const NOTES = new Set(['fine', 'wait', 'ask', 'tell', 'back']), SILENCE = new Set(['nothing', 'quiet', 'up late', 'busy', 'celebration', 'around', 'limit']);
-const notes = all => (home.notes || []).filter(n => Date.now() - n.at < 2 * 864e5 && (all || open(n))).map(n => all && !open(n) ? { ...n, mine: true } : n), open = n => n.what === 'fine' || n.what === 'back' || home.seen > n.at;
+// Notes go after two days, except the last time they went quiet, from the question to hearing from them: that stays until the next time.
+const quiet = l => { const b = l.findLastIndex(n => n.what === 'back'), a = b < 0 ? -1 : l.slice(0, b).findLastIndex(n => n.what === 'ask'); return a < 0 ? [] : l.slice(a, b + 1); }, unforgotten = l => { const q = quiet(l); return l.filter(n => Date.now() - n.at < 2 * 864e5 || q.includes(n)); };
+const notes = all => unforgotten(home.notes || []).filter(n => all || open(n)).map(n => all && !open(n) ? { ...n, mine: true } : n), open = n => n.what === 'fine' || n.what === 'back' || home.seen > n.at;
 const DAYFILE = process.env.DAY || path.join(__dirname, 'day.json');
 let events = []; try { events = JSON.parse(fs.readFileSync(DAYFILE)) || []; } catch { /* first run */ }
 const over = {};   // when a light ran out, if that is why it is off
@@ -201,7 +203,7 @@ http.createServer(safely((req, res) => {
     if (typeof m.asking === 'boolean') { home.asking = m.asking; if (!m.asking) delete home.pass; else if (/^[0-9a-f]{64}$/.test(m.pass)) home.pass = m.pass; saveHome(); return done(204); }
     if (m.note) {
       const { what, why, hours, sent } = m.note; if (!NOTES.has(what) || (why !== undefined && !SILENCE.has(why)) || (hours !== undefined && !(hours >= 1 && hours <= 8))) return done(400);
-      home.notes = [...(home.notes || []).filter(n => Date.now() - n.at < 2 * 864e5), { at: Date.now(), what, why, hours: hours && Math.round(hours), sent: sent === true || undefined }].slice(-12); saveHome(); return done(204);
+      home.notes = [...unforgotten(home.notes || []), { at: Date.now(), what, why, hours: hours && Math.round(hours), sent: sent === true || undefined }].slice(-12); saveHome(); return done(204);
     }
     // How long the agent decided to wait today before worrying: only shorter, usual or longer, and why, from a fixed list
     if (m.plan === null) { delete home.plan; saveHome(); return done(204); }

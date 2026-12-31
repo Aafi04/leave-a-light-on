@@ -2,6 +2,8 @@
 const {spawn}=require('child_process'),fs=require('fs'),os=require('os'),path=require('path'),{createHash}=require('crypto');
 const d=fs.mkdtempSync(path.join(os.tmpdir(),'k')),h=s=>createHash('sha256').update(s).digest('hex'),A='a'.repeat(32),B='b'.repeat(32),C='c'.repeat(32),O='o'.repeat(32),X='x'.repeat(32),now=Date.now();
 fs.writeFileSync(d+'/w.json',JSON.stringify({2:{key:h(A).slice(0,16),doing:'tea',at:now},8:{key:h(B).slice(0,16),doing:'read',at:now},7:{key:'home',doing:'party',at:now}}));const H=36e5;fs.writeFileSync(d+'/d.json',JSON.stringify([[now-40*H,7,'sleep'],[now-30*H,7,'tea'],[now-20*H,7,'laptop'],[now,2,'tea'],[now,8,'read'],[now,7,'party']]));
+// Five days ago they went quiet and came back; an ordinary note from the day after has had its time
+fs.writeFileSync(d+'/h.json',JSON.stringify({seen:now-118*H,away:0,notes:[{at:now-121*H,what:'ask',why:'nothing'},{at:now-120*H,what:'tell',sent:true},{at:now-117*H,what:'back',sent:true},{at:now-96*H,what:'fine'}]}));
 // A pretend guest flat: "help" means somebody may be in danger
 const http=require('http');let asleep=2;http.createServer((q,r)=>{let b='';q.on('data',x=>b+=x).on('end',()=>{if(b.includes('waking')&&asleep-->0){r.writeHead(502);return r.end('{"error":"bridge stream limit exceeded"}')}r.end(JSON.stringify(b.includes('danger')?{shadow:'closed',help:true}:{shadow:b.includes('feeling low')?'sad':b.includes('hmpf')?'closed':'tea'}))})}).listen(8193,'127.0.0.1').unref();
 const p=spawn('node',['street/server.js'],{env:{...process.env,PAGES:'pages',PORT:8191,DOOR:8192,STATE:d+'/w.json',HOME_STATE:d+'/h.json',KNOCKS:d+'/k.json',DAY:d+'/d.json',OWNER:h(O),DOOR_KEY:'second-lock',GUEST_URL:'http://127.0.0.1:8193'},stdio:'inherit'});
@@ -9,6 +11,7 @@ const U='http://127.0.0.1:8191/api/',k=(w,b,ip='1')=>fetch(U+'knock',{method:'PO
 let ok=0,n=0;const t=(name,v)=>{n++;v?ok++:console.log('BAD',name)};
 setTimeout(async()=>{try{
  {const r=await fetch('http://127.0.0.1:8191/card.jpg');t('the link picture',r.headers.get('content-type')==='image/jpeg'&&(await r.arrayBuffer()).byteLength<3e5);}
+ {const l=(await (await fetch(U+'day')).json()).notes.map(n=>n.what).join();t('the last quiet day stays, older notes go',l==='ask,tell,back');}
  t('A knocks B',(await k(A,{flat:8}))[0]===200);t('again',(await k(A,{flat:8}))[1].again);
  t('C cannot see',(await g(C)).length===0);let b=await g(B);t('B sees from flat 3',b.length===1&&b[0].flat===2&&!b[0].from);t('kept until answered',(await g(B)).length===1);
  t('C cannot answer',(await k(C,{back:b[0].id}))[0]===404);t('B waves',(await k(B,{back:b[0].id}))[0]===200);t('only once',(await k(B,{back:b[0].id}))[0]===404);
@@ -16,7 +19,7 @@ setTimeout(async()=>{try{
  t('own window',(await k(A,{flat:2}))[0]===404);t('dark',(await k(A,{flat:5}))[0]===404);t('simulated',(await k(A,{flat:1}))[0]===404);t('proto',(await k(A,{flat:'__proto__'}))[0]===404);
  t('bad json',(await k(A,'{'))[0]===400);t('null',(await k(A,'null'))[0]===400);t('no id',(await k('x',{flat:8}))[0]===400);
  t('passer-by knocks owner',(await k(C,{flat:7},'2'))[0]===200);let o=await g(O);t('owner sees',o.length===1&&o[0].flat===null);
- const seen=()=>fetch('http://127.0.0.1:8192/home',{headers:{'x-door':'second-lock'}}).then(r=>r.json()).then(j=>j.seen);t('reading is not being seen',await seen()===0);await k(O,{back:o[0].id},'3');t('waving is',await seen()>0);
+ const seen=()=>fetch('http://127.0.0.1:8192/home',{headers:{'x-door':'second-lock'}}).then(r=>r.json()).then(j=>j.seen);t('reading is not being seen',await seen()===now-118*H);await k(O,{back:o[0].id},'3');t('waving is',await seen()>=now);
  await k(X,{flat:7},'4');o=await g(O);t('stranger cannot put away',(await k(C,{seen:o[0].id},'5'))[0]===404);t('put away',(await k(O,{seen:o[0].id},'5'))[0]===200&&(await g(O)).length===0);t('no wave after that',(await g(X)).length===0);a=await g(C);t('passer-by gets wave',a[0]?.flat===7);
  const pub=await (await fetch(U+'building')).text();t('public list says nothing',!/knock|key|back/.test(pub));
  let last;for(let i=0;i<22;i++)last=(await k(X,{flat:2},'9'))[0];t('too many',last===429);
@@ -36,7 +39,7 @@ setTimeout(async()=>{try{
  t('danger does not',''+await say('danger')==='false,'&&(await me()).low===true);await me('/okay','POST');await me('/low','POST');t('nor danger the page saw itself',(await me()).low===true);await me('/okay','POST');
  {let lost=0,stuck=0;for(let i=0;i<60;i++){await me('/okay','POST');await me('/low','POST');if((await me()).low!==true)lost++;await me('/okay','POST');if((await me()).low)stuck++}t('danger right after "I am okay" is never lost ('+lost+')',!lost);t('and "I am okay" always clears it ('+stuck+')',!stuck);}
  await door({asking:true});t('asked: a line is no answer',''+await say('tea')==='false,still'&&(await me()).asking===true);await k('n'.repeat(32),{flat:7},'41');const kn=(await g(O))[0];await k(O,{back:kn.id},'42');t('asked: nor is a wave',(await me()).asking===true);
- t('strangers cannot answer',(await fetch(U+'home/okay',{method:'POST',headers:{'x-window':C}})).status===404&&(await me()).asking===true);await door({note:{what:'ask',why:'nothing'}});const seenBy=async()=>(await (await fetch(U+'day')).json()).notes.map(n=>n.what).join();t('a silence stays private',!(await seenBy()).endsWith('ask'));await new Promise(ok=>setTimeout(ok,15));await me('/okay','POST');t('asked: the button is',(await me()).asking===false);await door({note:{what:'back',sent:true}});t('until they are back, and that shows at once',(await seenBy()).endsWith('ask,back'),await seenBy());}
+ t('strangers cannot answer',(await fetch(U+'home/okay',{method:'POST',headers:{'x-window':C}})).status===404&&(await me()).asking===true);await door({note:{what:'ask',why:'nothing'}});const seenBy=async()=>(await (await fetch(U+'day')).json()).notes.map(n=>n.what).join();t('a silence stays private',!(await seenBy()).endsWith('ask'));await new Promise(ok=>setTimeout(ok,15));await me('/okay','POST');t('asked: the button is',(await me()).asking===false);await door({note:{what:'back',sent:true}});t('until they are back, and that shows at once',(await seenBy()).endsWith('ask,back'));t('a newer quiet day takes the place of the old one',!(await seenBy()).includes('tell'));}
  {const e=(await (await fetch(U+'day')).json()).events.filter(e=>e[1]===7).map(e=>e[2]);t('nothing older than a day, but what was on when it began',e.join().startsWith('tea,laptop,party'));}
  // How long the owner's own words hold: 90 minutes over a calendar entry, three hours over nothing to go by
  {const M=6e4,till=async(ago,m)=>{const e=fs.mkdtempSync(path.join(os.tmpdir(),'s')),at=Date.now()-ago*M;fs.writeFileSync(e+'/w',JSON.stringify({7:{key:'home',doing:'laptop',why:'said',at,said:at}}));
