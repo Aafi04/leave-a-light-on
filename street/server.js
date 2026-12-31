@@ -19,7 +19,7 @@ const saveHome = () => write(HOMEFILE, home);
 const isOwner = who => !!OWNER && createHash('sha256').update(who).digest('hex') === OWNER;
 // Only something ordinary counts as being fine. Once a question is waiting, because they went quiet or said something that didn't sound okay, only its buttons answer it.
 const waiting = () => home.asking || home.low > home.seen, sign = () => waiting() ? stirred() : seenNow(), stirred = low => { home.opened = Date.now(); if (low) home.low = Math.max(home.opened, (home.seen || 0) + 1); saveHome(); };   // danger wins a tie
-const seenNow = () => { home.seen = Math.max(Date.now(), home.low || 0); home.away = 0; home.asking = false; saveHome(); };
+const seenNow = () => { home.seen = Math.max(Date.now(), home.low || 0); home.away = 0; home.asking = false; delete home.pass; saveHome(); };
 const dayNow = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }), midnight = () => Date.parse(dayNow() + 'T00:00+05:30') + 864e5;
 // The last two days, for the replay: when, which flat, which shadow. Never who. For flat 8 also what kind of thing its agent went by.
 const WHY = new Set(['calendar', 'special', 'habit']), PLANS = new Set(['normal', 'late night', 'busy', 'celebration', 'day off']); let looked = 0, warmed = 0;
@@ -134,6 +134,8 @@ http.createServer(safely((req, res) => {
   if (url.pathname === '/api/warm' && req.method === 'POST') { if (!busy && Date.now() - warmed > 3e4) { warmed = Date.now(); resetting.then(() => fetch(GUEST + '/up', { signal: AbortSignal.timeout(20000) })).catch(() => {}); } return json(200, {}); }
   if (url.pathname.startsWith('/api/home')) {
     // Never in the public list: a late light is nobody else's business
+    // The "Are you okay?" email holds a link that answers this one question, once, from any phone. Only its hash is here.
+    if (req.method === 'POST' && url.pathname === '/api/home/okay' && home.asking && home.pass && sha(req.headers['x-pass'] || '') === home.pass) { seenNow(); return json(200, {}); }
     if (!isOwner(String(req.headers['x-window'] || ''))) return json(404, {});
     if (req.method === 'POST' && url.pathname === '/api/home/okay') seenNow();
     if (req.method === 'POST' && url.pathname === '/api/home/low') stirred(true);   // the page saw a line about danger. The line itself stays there
@@ -196,7 +198,7 @@ http.createServer(safely((req, res) => {
   req.on('end', () => {
     let m, d; try { m = JSON.parse(s); d = m.doing; } catch { return done(400); }
     if (!m || typeof m !== 'object') return done(400);
-    if (typeof m.asking === 'boolean') { home.asking = m.asking; saveHome(); return done(204); }
+    if (typeof m.asking === 'boolean') { home.asking = m.asking; if (!m.asking) delete home.pass; else if (/^[0-9a-f]{64}$/.test(m.pass)) home.pass = m.pass; saveHome(); return done(204); }
     if (m.note) {
       const { what, why, hours, sent } = m.note; if (!NOTES.has(what) || (why !== undefined && !SILENCE.has(why)) || (hours !== undefined && !(hours >= 1 && hours <= 8))) return done(400);
       home.notes = [...(home.notes || []).filter(n => Date.now() - n.at < 2 * 864e5), { at: Date.now(), what, why, hours: hours && Math.round(hours), sent: sent === true || undefined }].slice(-12); saveHome(); return done(204);

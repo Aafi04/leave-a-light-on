@@ -2,7 +2,7 @@
 // Once a day, and again whenever the calendar changes, it also plans: how long is it normal not to hear from them today?
 // When that time is up and nobody has been heard from, it takes one last look before it asks: is there a reason for the silence?
 // Claude reads the event titles to decide. The street never sees them: it only ever receives words from fixed lists.
-const fs = require('fs'), path = require('path'), { execFileSync, spawn } = require('child_process'), { happening, ahead } = require('./calendar.js'), late = require('./late.js');
+const fs = require('fs'), path = require('path'), { createHash, randomBytes } = require('crypto'), { execFileSync, spawn } = require('child_process'), { happening, ahead } = require('./calendar.js'), late = require('./late.js');
 const LIST = { sleep: 'sleeping', tea: 'tea or coffee', cook: 'cooking', eat: 'eating', laptop: 'working, studying, a class or online meeting', read: 'reading', call: 'a phone call', guitar: 'music practice', dance: 'dancing', lift: 'exercise or gym', pray: 'prayer or meditation', shower: 'shower', tv: 'film, match, TV or games', sweep: 'cleaning or chores', dog: 'a walk', bus: 'travelling', party: 'a celebration', game: 'board games, chess or cards', draw: 'art or crafts', gift: 'wrapping presents', tree: 'decorating for a festival', closed: 'anything private or unclear', none: 'nothing here says what they are doing now' };
 const CLAUDE = (process.env.CLAUDE || 'claude').split(' ');   // the tests put a pretend one here
 const STREET = process.env.STREET_URL || 'http://door--street.sprite.internal', TEST = process.argv.includes('--test');
@@ -154,6 +154,8 @@ function waits(cfg) {
   const plans = read('plans.json') || {}, held = read('held.json') || {};
   cfg.plans = Object.fromEntries([...Object.entries(plans), ...Object.entries(held).filter(([day, h]) => h.hours > (plans[day] ? plans[day].hours : cfg.graceHours))].map(([day, p]) => [day, p.hours])); return held;
 }
+// A question by email can be answered from any phone: its link holds a random code that works once. The street only gets the code's hash.
+const askNow = () => { const pass = randomBytes(24).toString('base64url'); return tellStreet({ asking: true, pass: createHash('sha256').update(pass).digest('hex') }).then(() => pass); };
 async function lateLight(now, home) {
   const cfg = read('late.json'), st = read('late-state.json');
   if (!cfg) return home;
@@ -177,12 +179,12 @@ async function lateLight(now, home) {
     }
   }
   for (const what of todo) {
-    await tellStreet({ asking: what === 'ask' || what === 'tell' });
+    const pass = what === 'ask' ? await askNow() : void await tellStreet({ asking: what === 'tell' });
     // A letter to the friend that fails stops everything here, so the next look sends it again. If the question can't be emailed, the page
     // still shows it; the next looks try again, and the hour to answer starts when it is really sent.
-    try { await mail(cfg, what, now, what === 'tell' ? { unsent: st.unsent, opened: home.opened > st.askedAt && home.opened } : {}); } catch (e) { console.error('letter', what, e.message); if (what !== 'ask') throw e; next.unsent = true; }
+    try { await mail(cfg, what, now, what === 'tell' ? { unsent: st.unsent, opened: home.opened > st.askedAt && home.opened } : { pass }); } catch (e) { console.error('letter', what, e.message); if (what !== 'ask') throw e; next.unsent = true; }
   }
-  if (!todo.length && st && st.stage === 'asked' && st.unsent) await mail(cfg, 'ask', now).then(() => { next = { ...st, askedAt: now, unsent: undefined }; }, e => console.error('letter ask', e.message));
+  if (!todo.length && st && st.stage === 'asked' && st.unsent) await askNow().then(pass => mail(cfg, 'ask', now, { pass })).then(() => { next = { ...st, askedAt: now, unsent: undefined }; }, e => console.error('letter ask', e.message));
   // The question is still open, but the page doesn't show it (it was down when it should have)
   if (!todo.length && next.stage !== 'ok' && !home.asking) await tellStreet({ asking: true });
   saveState(next);
