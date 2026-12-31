@@ -155,7 +155,7 @@ function waits(cfg) {
   cfg.plans = Object.fromEntries([...Object.entries(plans), ...Object.entries(held).filter(([day, h]) => h.hours > (plans[day] ? plans[day].hours : cfg.graceHours))].map(([day, p]) => [day, p.hours])); return held;
 }
 // A question by email can be answered from any phone: its link holds a random code that works once. The street only gets the code's hash.
-const askNow = () => { const pass = randomBytes(24).toString('base64url'); return tellStreet({ asking: true, pass: createHash('sha256').update(pass).digest('hex') }).then(() => pass); };
+const askNow = () => { const pass = randomBytes(24).toString('base64url'); return tellStreet({ asking: true, pass: createHash('sha256').update(pass).digest('hex') }).then(r => { if (!r.ok) throw new Error('the street did not take the question: ' + r.status); return pass; }); };
 async function lateLight(now, home) {
   const cfg = read('late.json'), st = read('late-state.json');
   if (!cfg) return home;
