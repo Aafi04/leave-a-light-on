@@ -206,9 +206,9 @@
     const lines = [], add = (t, s) => lines.push([t, mineSay(s)]);
     // Something they changed again within ten minutes isn't worth a line
     const own = events.filter(e => e[1] === home); own.filter((e, k) => !own[k + 1] || own[k + 1][0] - e[0] > 6e5).slice(-2).forEach(([t, , d, why]) => add(t, d ? `${cap(DOING[d])}. ${BECAUSE[why] || ''}` : `A candle. ${why === 'over' ? 'Nothing new for three hours.' : 'Nothing to go by.'}`));
-    (mineNotes || d.notes || []).filter(n => tape || Date.now() - n.at < DAY).slice(-2).forEach(n => add(n.at, told8(n)));
+    (mineNotes || d.notes || []).filter(n => tape || Date.now() - n.at < 2 * DAY).slice(-3).forEach(n => add(n.at, told8(n)));
     if (plan && AHEAD[plan.why] && (tape || date(plan.at) === today)) add(plan.at, `Read their calendar: ${AHEAD[plan.why]}${['. It will worry sooner', '', '. It will wait longer before worrying'][plan.wait + 1]}.`);
-    log.replaceChildren(...lines.sort((a, b) => b[0] - a[0]).map(([t, s]) => { const li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('span'); b.textContent = when(t); p.textContent = s; li.append(b, p); return li; }));
+    log.replaceChildren(...lines.sort((a, b) => b[0] - a[0]).slice(0, 5).map(([t, s]) => { const li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('span'); b.textContent = when(t); p.textContent = s; li.append(b, p); return li; }));
     did.hidden = log.hidden = !log.children.length;
   }
 
