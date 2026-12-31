@@ -206,9 +206,9 @@
     const lines = [], add = (t, s) => lines.push([t, mineSay(s)]);
     // Something they changed again within ten minutes isn't worth a line
     const own = events.filter(e => e[1] === home); own.filter((e, k) => !own[k + 1] || own[k + 1][0] - e[0] > 6e5).slice(-2).forEach(([t, , d, why]) => add(t, d ? `${cap(DOING[d])}. ${BECAUSE[why] || ''}` : `A candle. ${why === 'over' ? 'Nothing new for three hours.' : 'Nothing to go by.'}`));
-    (mineNotes || d.notes || []).filter(n => tape || Date.now() - n.at < DAY).slice(-2).forEach(n => add(n.at, told8(n)));
+    (mineNotes || d.notes || []).filter(n => tape || Date.now() - n.at < 2 * DAY).slice(-3).forEach(n => add(n.at, told8(n)));
     if (plan && AHEAD[plan.why] && (tape || date(plan.at) === today)) add(plan.at, `Read their calendar: ${AHEAD[plan.why]}${['. It will worry sooner', '', '. It will wait longer before worrying'][plan.wait + 1]}.`);
-    log.replaceChildren(...lines.sort((a, b) => b[0] - a[0]).map(([t, s]) => { const li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('span'); b.textContent = when(t); p.textContent = s; li.append(b, p); return li; }));
+    log.replaceChildren(...lines.sort((a, b) => b[0] - a[0]).slice(0, 5).map(([t, s]) => { const li = document.createElement('li'), b = document.createElement('b'), p = document.createElement('span'); b.textContent = when(t); p.textContent = s; li.append(b, p); return li; }));
     did.hidden = log.hidden = !log.children.length;
   }
 
@@ -366,9 +366,13 @@
   const ask = document.querySelector('#ask'), [okay, away] = ask.querySelectorAll('button');
   // While it waits for an answer, only a button counts. Typing "I'm not okay" must never call off the friend.
   const ASK = { asking: "I haven't heard from you today. Are you okay?", still: 'I still need to know. Are you okay?', low: "That didn't sound good. Are you okay?", unsure: "I wasn't sure what that meant. Are you okay?" }; let pending = null;
-  function checkIn(o) { const was = pending; pending = o.asking ? (was === 'still' ? was : 'asking') : o.low ? 'low' : was === 'unsure' ? was : null; ask.firstChild.textContent = ASK[pending] || ''; ask.hidden = !pending || !help.hidden; if (pending === 'asking' && was !== pending) say(''); }
+  function checkIn(o) { const was = pending; pending = o.asking ? (was === 'still' ? was : 'asking') : o.low ? 'low' : was === 'unsure' ? was : null; ask.firstChild.textContent = ASK[pending] || ''; ask.hidden = !pending || !help.hidden; away.hidden = false; if (pending === 'asking' && was !== pending) say(''); }
+  // The link in the "Are you okay?" email answers that one question, once, from any phone. Opening it isn't an answer; pressing the button is.
+  const pass = (location.hash.match(/^#okay=([\w-]{32,64})$/) || [])[1];
+  if (pass) { history.replaceState(null, '', location.pathname); newcomer = false; pointed = true; pending = 'asking'; ask.firstChild.textContent = 'Are you okay?'; away.hidden = true; ask.hidden = false; }
+  addEventListener('hashchange', () => { if (/^#(okay|home)=/.test(location.hash)) location.reload(); });
   const answer = where => async () => {
-    try { const r = await fetch(API + 'api/home/' + where, { method: 'POST', headers: { 'x-window': id } }); if (!r.ok) throw 0; pending = null; ask.hidden = true; say(where === 'okay' ? "Good to know. I'll stop worrying." : "Have a good day. I won't worry until tomorrow."); }
+    try { const r = await fetch(API + 'api/home/' + where, { method: 'POST', headers: { 'x-window': id, ...(pass && where === 'okay' && { 'x-pass': pass }) } }); if (r.status === 404 && pass) { pending = null; ask.hidden = true; say('That question has already been answered, or a newer email has replaced this one.'); return; } if (!r.ok) throw 0; pending = null; ask.hidden = true; say(where === 'okay' ? "Good to know. I'll stop worrying." : "Have a good day. I won't worry until tomorrow."); }
     catch { say("That didn't reach the building. Please try again."); }
   };
   okay.onclick = answer('okay'); away.onclick = answer('away');
