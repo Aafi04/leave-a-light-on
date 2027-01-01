@@ -8,7 +8,11 @@ A small snowy apartment building where every lit window is somebody's day, shown
 
 **Open it:** https://aafi04.github.io/leave-a-light-on/
 
-**20-second video:** https://x.com/MohdAafi04/status/2138685717824069708 (the voice is an AI voice)
+**2-minute demo video:** https://youtu.be/F1D5U7ZKdjI
+
+**20-second version:** https://x.com/MohdAafi04/status/2138685717824069708
+
+(The voice in both is an AI voice.)
 
 **The live building is closed.** It ran on Fly.io until my free credit ended on 1 January 2027. The link above is a free copy, with a labelled recording of my window. If the building opens again, the same link shows it live.
 
