@@ -6,15 +6,15 @@
 
 A small snowy apartment building where every lit window is somebody's day, shown only as a shadow. An AI agent keeps mine. It reads my calendar and moves my shadow. I've told it when I'm usually up, and if it hasn't heard from me a while after that, it asks if I'm okay, and then it writes to a friend. (I haven't set one yet, so for now the friend's letter [comes to my own inbox](#whats-real-and-what-isnt).)
 
-**Live:** https://street-cakk2.sprites.app
+**Open it:** https://aafi04.github.io/leave-a-light-on/
 
 **20-second video:** https://x.com/MohdAafi04/status/2138685717824069708 (the voice is an AI voice)
 
-**If that is closed:** https://aafi04.github.io/leave-a-light-on/ is a free copy. It shows the live building while that is up, and a labelled recording of my window when it isn't.
+**The live building is closed.** It ran on Fly.io until my free credit ended on 1 January 2027. The link above is a free copy, with a labelled recording of my window. If the building opens again, the same link shows it live.
 
 Built for [Fly.io's Hack-mas](https://fly.io/hackmas/) between 26 and 31 December 2026. It runs on three [Sprites](https://sprites.dev).
 
-**Short on time?** Open the page and press **See what happens when someone goes quiet**. It takes about half a minute, and you play the friend. Then tap flat 8 to see what the real agent did today. A four-step tour starts by itself on your first visit, and **Quick tour** plays it again.
+**Short on time?** Open the page and press **See what happens when someone goes quiet**. It takes about half a minute, and you play the friend. Then tap flat 8 to see what the real agent did. A four-step tour starts by itself on your first visit, and **Quick tour** plays it again.
 
 ## A real quiet day
 
